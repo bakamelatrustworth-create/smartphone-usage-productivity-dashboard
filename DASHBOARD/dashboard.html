@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Smartphone Dashboard</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/style.css') }}">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<h1>Smartphone Productivity Dashboard</h1>
+
+<div class="cards">
+
+<div class="card">
+<h2>Total Users</h2>
+<p>{{ summary.total_users }}</p>
+</div>
+
+<div class="card">
+<h2>Avg Phone Hours</h2>
+<p>{{ summary.avg_phone_hours }}</p>
+</div>
+
+<div class="card">
+<h2>Avg Social Media</h2>
+<p>{{ summary.avg_social_media }}</p>
+</div>
+
+<div class="card">
+<h2>Avg Productivity</h2>
+<p>{{ summary.avg_productivity }}</p>
+</div>
+
+</div>
+
+
+<h2>Device Type Distribution</h2>
+<canvas id="deviceChart"></canvas>
+
+
+<h2>Gender Distribution</h2>
+<canvas id="genderChart"></canvas>
+
+
+<h2>Phone Usage vs Productivity</h2>
+<canvas id="scatterChart"></canvas>
+
+
+<script>
+
+const devices = {{ devices | tojson }};
+const gender = {{ gender | tojson }};
+const productivity = {{ productivity | tojson }};
+
+
+// DEVICE CHART
+new Chart(document.getElementById("deviceChart"),{
+type:"pie",
+data:{
+labels:Object.keys(devices),
+datasets:[{
+data:Object.values(devices)
+}]
+}
+});
+
+
+// GENDER CHART
+new Chart(document.getElementById("genderChart"),{
+type:"bar",
+data:{
+labels:Object.keys(gender),
+datasets:[{
+label:"Users",
+data:Object.values(gender)
+}]
+}
+});
+
+
+// SCATTER CHART
+const scatterData = productivity.phone_hours.map((v,i)=>({
+x:v,
+y:productivity.productivity[i]
+}));
+
+new Chart(document.getElementById("scatterChart"),{
+type:"scatter",
+data:{
+datasets:[{
+label:"Phone vs Productivity",
+data:scatterData
+}]
+}
+});
+
+</script>
+
+</body>
+
+</html>
